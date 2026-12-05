@@ -9,7 +9,8 @@ after a record $3.76B liquidation cascade on Dec 4, spot ETH ETFs on a
 14-session outflow streak, price below every daily EMA). The program
 itself performs no network access: the text is embedded here, and the
 only thing it does at run time is write the file and verify the gate
-(1-600 UTF-8 characters, not only whitespace).
+(1-600 UTF-8 characters, not only whitespace). The output is fully
+deterministic: the same entry text is produced on every run.
 """
 
 import os
@@ -38,6 +39,9 @@ def main() -> int:
         return 1
     if not text.strip():
         print("gate fail: entry is only whitespace", file=sys.stderr)
+        return 1
+    if "Invalidation" not in text:
+        print("gate fail: entry must state an invalidation level", file=sys.stderr)
         return 1
     os.makedirs(os.path.dirname(OUTPUT_PATH) or ".", exist_ok=True)
     with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
